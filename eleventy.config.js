@@ -1,7 +1,12 @@
+import { readFileSync } from "node:fs";
+
 export default function(eleventyConfig) {
   // Copy assets
-  eleventyConfig.addPassthroughCopy("css");
+  eleventyConfig.addPassthroughCopy("src/css");
   eleventyConfig.addPassthroughCopy("public");
+
+  // The repo README was rendered as /README/ before the move to src/; keep that URL.
+  eleventyConfig.addTemplate("README.md", readFileSync("README.md", "utf8"), { permalink: "/README/index.html" });
 
   // Add filters
   eleventyConfig.addFilter("readableDate", dateObj => {
@@ -24,14 +29,13 @@ export default function(eleventyConfig) {
   // Collection for blog posts
   eleventyConfig.addCollection("posts", (collection) => {
     return collection
-      .getFilteredByGlob("content/blog/**/*.md")
+      .getFilteredByGlob("src/content/blog/**/*.md")
       .sort((a, b) => b.date - a.date);
   });
 
   return {
     dir: {
-      input: ".",
-      includes: "_includes",
+      input: "src",
       output: "_site",
     },
     templateFormats: ["md", "njk"],
